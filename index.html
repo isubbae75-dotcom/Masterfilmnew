@@ -170,7 +170,7 @@ function bukaFeed(mulai){
   videos.forEach((v,i)=>{
     const slide=document.createElement('div');
     slide.className='slide';
-    slide.innerHTML=`<video src="${v.url}" controls autoplay muted loop playsinline></video><div class="judul">${v.j}</div>`;
+    slide.innerHTML=`<video src="${v.url}" controls preload="metadata" loop playsinline></video><div class="judul">${v.j}</div>`;
     feed.appendChild(slide);
     slides.push(slide);
     if(i===2){
