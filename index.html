@@ -9,156 +9,61 @@
     body { background: #000; color: #fff; font-family: Arial, sans-serif; }
     h1 { text-align: center; padding: 18px 0 12px; letter-spacing: 2px; }
     h1 span { color: #ff1e1e; }
-
-    .sambutan {
-      position: fixed; inset: 0; z-index: 99;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: 24px;
-      background: radial-gradient(circle at center, #3a0007 0%, #000 70%);
-      transition: opacity .5s;
-    }
+    .sambutan { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(circle at center, #3a0007 0%, #000 70%); transition: opacity .5s; }
     .sambutan.hilang { opacity: 0; pointer-events: none; }
     .sambutan .logo { font-size: 42px; font-weight: bold; letter-spacing: 3px; }
     .sambutan .logo span { color: #ff1e1e; }
     .sambutan p { margin: 16px 0 6px; font-size: 17px; line-height: 1.5; color: #eee; }
     .sambutan .kecil { font-size: 13px; color: #aaa; margin-bottom: 28px; }
-    .sambutan button {
-      padding: 16px 44px; border: 0; border-radius: 50px;
-      background: #e50914; color: #fff;
-      font-size: 18px; font-weight: bold;
-      box-shadow: 0 4px 24px rgba(229, 9, 20, .55);
-      cursor: pointer;
-    }
-
-    .atas {
-      padding: 0 12px 12px; position: sticky; top: 0;
-      background: #000; z-index: 5;
-    }
-    .cari {
-      width: 100%; padding: 13px 16px; border-radius: 50px;
-      border: 1px solid #333; background: #1a1a1a;
-      color: #fff; font-size: 15px;
-    }
+    .sambutan button { padding: 16px 44px; border: 0; border-radius: 50px; background: #e50914; color: #fff; font-size: 18px; font-weight: bold; box-shadow: 0 4px 24px rgba(229,9,20,.55); cursor: pointer; }
+    .atas { padding: 0 12px 12px; position: sticky; top: 0; background: #000; z-index: 5; }
+    .cari { width: 100%; padding: 13px 16px; border-radius: 50px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 15px; }
     .kategori { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 2px; }
-    .kategori button {
-      flex: 0 0 auto; padding: 8px 16px; border-radius: 50px;
-      border: 1px solid #444; background: #1a1a1a;
-      color: #fff; font-size: 14px;
-    }
-    .kategori button.aktif {
-      background: #e50914; border-color: #e50914; font-weight: bold;
-    }
-
-    .galeri {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 16px 10px; padding: 4px 12px 20px;
-    }
+    .kategori button { flex: 0 0 auto; padding: 8px 16px; border-radius: 50px; border: 1px solid #444; background: #1a1a1a; color: #fff; font-size: 14px; }
+    .kategori button.aktif { background: #e50914; border-color: #e50914; font-weight: bold; }
+    .galeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; padding: 4px 12px 20px; }
     .kartu { cursor: pointer; }
-    .poster {
-      position: relative; aspect-ratio: 9/14;
-      background: #1a1a1a; overflow: hidden;
-      border-radius: 10px;
-    }
-    .poster video {
-      width: 100%; height: 100%;
-      object-fit: cover; pointer-events: none;
-    }
-    .poster .play {
-      position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; text-shadow: 0 1px 6px #000;
-    }
-    .judul-bawah {
-      font-size: 12px; font-weight: bold;
-      text-align: center; margin-top: 6px;
-      line-height: 1.3; word-break: break-word;
-    }
-    .angka-bawah {
-      display: flex; justify-content: space-between;
-      align-items: center; font-size: 11px;
-      color: #ccc; margin-top: 3px; padding: 0 2px;
-    }
-    .angka-bawah .suka {
-      border: 0; background: none; color: #fff;
-      font-size: 12px; cursor: pointer;
-    }
-    .bagikan {
-      width: 100%; margin-top: 6px; padding: 7px 0;
-      border: 1px solid #444; border-radius: 50px;
-      background: #1a1a1a; color: #fff;
-      font-size: 12px; cursor: pointer;
-    }
+    .poster { position: relative; aspect-ratio: 9/14; background: #1a1a1a; overflow: hidden; border-radius: 10px; }
+    .poster video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .poster .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; text-shadow: 0 1px 6px #000; }
+    .judul-bawah { font-size: 12px; font-weight: bold; text-align: center; margin-top: 6px; line-height: 1.3; word-break: break-word; }
+    .angka-bawah { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #ccc; margin-top: 3px; padding: 0 2px; }
+    .angka-bawah .suka { border: 0; background: none; color: #fff; font-size: 12px; cursor: pointer; }
+    .bagikan { width: 100%; margin-top: 6px; padding: 7px 0; border: 1px solid #444; border-radius: 50px; background: #1a1a1a; color: #fff; font-size: 12px; cursor: pointer; }
     .kosong { text-align: center; padding: 40px 20px; color: #ccc; }
-
     .feed { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; }
-    .slide {
-      height: 100dvh; scroll-snap-align: start;
-      position: relative; display: flex;
-      align-items: center; justify-content: center;
-      background: #000; text-align: center; overflow: hidden;
-    }
-    .slide video.utama {
-      width: 100%; height: 100%; object-fit: cover;
-      position: relative; z-index: 1;
-    }
+    .slide { height: 100dvh; scroll-snap-align: start; position: relative; display: flex; align-items: center; justify-content: center; background: #000; text-align: center; overflow: hidden; }
+    .slide video.utama { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
     .slide video.landscape { object-fit: contain; }
-    .blur {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%; object-fit: cover;
-      filter: blur(30px) brightness(.6);
-      transform: scale(1.2);
-    }
-    .suara {
-      position: absolute; right: 14px; bottom: 28px; z-index: 2;
-      width: 48px; height: 48px; border: 0; border-radius: 50%;
-      background: rgba(0, 0, 0, .55); color: #fff; font-size: 22px;
-    }
-    .kembali {
-      position: absolute; left: 14px; top: 14px; z-index: 2;
-      padding: 10px 14px; border-radius: 50px;
-      background: rgba(0, 0, 0, .55); color: #fff;
-      text-decoration: none; font-size: 14px;
-    }
-    .bagikan-nonton {
-      position: absolute; right: 14px; top: 14px; z-index: 2;
-      padding: 10px 14px; border: 0; border-radius: 50px;
-      background: rgba(0, 0, 0, .55); color: #fff;
-      font-size: 14px; cursor: pointer;
-    }
-
+    .blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(30px) brightness(.6); transform: scale(1.2); }
+    .tombol-putar { position: absolute; z-index: 3; width: 84px; height: 84px; border: 0; border-radius: 50%; background: rgba(229,9,20,.92); color: #fff; font-size: 36px; cursor: pointer; box-shadow: 0 4px 24px rgba(0,0,0,.6); }
+    .judul-nonton { position: absolute; left: 14px; bottom: 28px; z-index: 2; max-width: 70%; text-align: left; font-size: 20px; font-weight: bold; line-height: 1.3; text-shadow: 0 1px 6px #000; }
+    .judul-nonton small { display: block; font-size: 12px; font-weight: normal; color: #ddd; margin-top: 4px; }
+    .suara { position: absolute; right: 14px; bottom: 28px; z-index: 2; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 22px; }
+    .kembali { position: absolute; left: 14px; top: 14px; z-index: 2; padding: 10px 14px; border-radius: 50px; background: rgba(0,0,0,.55); color: #fff; text-decoration: none; font-size: 14px; }
+    .bagikan-nonton { position: absolute; right: 14px; top: 14px; z-index: 2; padding: 10px 14px; border: 0; border-radius: 50px; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; cursor: pointer; }
     .iklan { background: linear-gradient(180deg, #2b0005, #7f1d1d); padding: 24px; }
-    .iklan button {
-      margin-top: 20px; padding: 16px 28px; border: 0;
-      border-radius: 50px; background: #e50914; color: #fff;
-      font-size: 17px; font-weight: bold;
-    }
+    .iklan button { margin-top: 20px; padding: 16px 28px; border: 0; border-radius: 50px; background: #e50914; color: #fff; font-size: 17px; font-weight: bold; }
   </style>
 </head>
 <body>
   <div id="app"></div>
-
   <script>
     const smartlink = "https://full-measure.org/4/3f685126a3ad81ca89eeff41baf4ea51";
-
     const videos = [
       { file: "vidio1.mp4", judul: "vidio1", kategori: "Film", tayangan: 1200, suka: 85 },
     ];
-
     const app = document.getElementById("app");
     const v = parseInt(new URLSearchParams(location.search).get("v"));
-
     function formatAngka(n) {
       if (n >= 1000000) return (n / 1000000).toFixed(1).replace(".0", "") + " jt";
       if (n >= 1000) return (n / 1000).toFixed(1).replace(".0", "") + " rb";
       return n;
     }
-
     function ambil(key, awal) {
       const x = localStorage.getItem(key);
       return x === null ? awal : parseInt(x);
     }
-
     function bagikan(i) {
       const url = location.origin + location.pathname + "?v=" + (i + 1);
       if (navigator.share) {
@@ -170,31 +75,25 @@
         prompt("Salin link ini:", url);
       }
     }
-
     if (!v) {
       let katAktif = "Semua";
       let kata = "";
       const semuaKat = ["Semua", ...new Set(videos.map(x => x.kategori))];
-
       app.innerHTML = `
         <h1><span>MASTER</span>FILM</h1>
         <div class="atas">
           <input class="cari" id="cari" placeholder="🔍 Cari video...">
           <div class="kategori" id="kategori"></div>
         </div>
-        <div id="isi"></div>
-      `;
-
+        <div id="isi"></div>`;
       if (!sessionStorage.getItem("sudahMasuk")) {
         const s = document.createElement("div");
         s.className = "sambutan";
         s.innerHTML = `
           <div class="logo"><span>MASTER</span>FILM</div>
-          <p>Selamat datang di MASTERFILM 🎬<br>
-          Koleksi video pilihan buat kamu, gratis dan update tiap hari.</p>
+          <p>Selamat datang di MASTERFILM 🎬<br>Koleksi video pilihan buat kamu, gratis dan update tiap hari.</p>
           <div class="kecil">Siapin cemilan, duduk santai, selamat menonton 🍿</div>
-          <button id="masuk">▶ Masuk</button>
-        `;
+          <button id="masuk">▶ Masuk</button>`;
         document.body.appendChild(s);
         document.getElementById("masuk").onclick = () => {
           sessionStorage.setItem("sudahMasuk", "1");
@@ -202,36 +101,23 @@
           setTimeout(() => s.remove(), 550);
         };
       }
-
       const katBox = document.getElementById("kategori");
       const isi = document.getElementById("isi");
-
       function gambarKategori() {
         katBox.innerHTML = semuaKat.map(k =>
-          `<button class="${k === katAktif ? "aktif" : ""}" data-k="${k}">${k}</button>`
-        ).join("");
+          `<button class="${k === katAktif ? "aktif" : ""}" data-k="${k}">${k}</button>`).join("");
         katBox.querySelectorAll("button").forEach(b => {
-          b.onclick = () => {
-            katAktif = b.dataset.k;
-            gambarKategori();
-            gambarGaleri();
-          };
+          b.onclick = () => { katAktif = b.dataset.k; gambarKategori(); gambarGaleri(); };
         });
       }
-
       function gambarGaleri() {
-        const hasil = videos
-          .map((x, i) => ({ ...x, i }))
-          .filter(x =>
-            (katAktif === "Semua" || x.kategori === katAktif) &&
-            x.judul.toLowerCase().includes(kata.toLowerCase())
-          );
-
+        const hasil = videos.map((x, i) => ({ ...x, i })).filter(x =>
+          (katAktif === "Semua" || x.kategori === katAktif) &&
+          x.judul.toLowerCase().includes(kata.toLowerCase()));
         if (hasil.length === 0) {
           isi.innerHTML = `<div class="kosong">Video tidak ditemukan</div>`;
           return;
         }
-
         isi.innerHTML = `<div class="galeri">` + hasil.map(x => {
           const tayang = ambil("tayang_" + x.file, x.tayangan);
           const suka = ambil("suka_" + x.file, x.suka);
@@ -245,57 +131,40 @@
               <div class="judul-bawah">${x.judul}</div>
               <div class="angka-bawah">
                 <span>${formatAngka(tayang)} tayangan</span>
-                <button class="suka" data-file="${x.file}" data-awal="${x.suka}">
-                  ${disukai ? "❤️" : "🤍"} ${formatAngka(suka)}
-                </button>
+                <button class="suka" data-file="${x.file}" data-awal="${x.suka}">${disukai ? "❤️" : "🤍"} ${formatAngka(suka)}</button>
               </div>
               <button class="bagikan" data-i="${x.i}">🔗 Bagikan</button>
             </div>`;
         }).join("") + `</div>`;
-
         isi.querySelectorAll(".kartu").forEach(p => {
           p.onclick = () => {
             const x = videos[p.dataset.i];
-            localStorage.setItem("tayang_" + x.file,
-              ambil("tayang_" + x.file, x.tayangan) + 1);
+            localStorage.setItem("tayang_" + x.file, ambil("tayang_" + x.file, x.tayangan) + 1);
             location.href = "?v=" + (parseInt(p.dataset.i) + 1);
           };
         });
-
         isi.querySelectorAll(".suka").forEach(b => {
           b.onclick = (e) => {
             e.stopPropagation();
             const file = b.dataset.file;
             const awal = parseInt(b.dataset.awal);
             const disukai = localStorage.getItem("disukai_" + file) === "1";
-            localStorage.setItem("suka_" + file,
-              ambil("suka_" + file, awal) + (disukai ? -1 : 1));
+            localStorage.setItem("suka_" + file, ambil("suka_" + file, awal) + (disukai ? -1 : 1));
             localStorage.setItem("disukai_" + file, disukai ? "0" : "1");
             gambarGaleri();
           };
         });
-
         isi.querySelectorAll(".bagikan").forEach(b => {
-          b.onclick = (e) => {
-            e.stopPropagation();
-            bagikan(parseInt(b.dataset.i));
-          };
+          b.onclick = (e) => { e.stopPropagation(); bagikan(parseInt(b.dataset.i)); };
         });
       }
-
-      document.getElementById("cari").oninput = (e) => {
-        kata = e.target.value;
-        gambarGaleri();
-      };
-
+      document.getElementById("cari").oninput = (e) => { kata = e.target.value; gambarGaleri(); };
       gambarKategori();
       gambarGaleri();
-
     } else {
       let sudahIklan = false;
       app.innerHTML = `<div class="feed" id="feed"></div>`;
       const feed = document.getElementById("feed");
-
       videos.forEach((x, i) => {
         const s = document.createElement("div");
         s.className = "slide";
@@ -303,34 +172,38 @@
           <a class="kembali" href="?">← Koleksi</a>
           <button class="bagikan-nonton">🔗 Bagikan</button>
           <video class="blur" src="${x.file}" muted playsinline preload="metadata"></video>
-          <video class="utama" src="${x.file}" loop playsinline muted preload="metadata"></video>
-          <button class="suara">🔇</button>
-        `;
+          <video class="utama" src="${x.file}#t=2" loop playsinline preload="metadata"></video>
+          <button class="tombol-putar">▶</button>
+          <div class="judul-nonton">${x.judul}<small>${formatAngka(ambil("tayang_" + x.file, x.tayangan))} tayangan • ${x.kategori}</small></div>
+          <button class="suara">🔊</button>`;
         feed.appendChild(s);
-
         const vid = s.querySelector(".utama");
+        const blur = s.querySelector(".blur");
         const btn = s.querySelector(".suara");
-
+        const tombol = s.querySelector(".tombol-putar");
         s.querySelector(".bagikan-nonton").onclick = () => bagikan(i);
-
         vid.onloadedmetadata = () => {
           if (vid.videoWidth > vid.videoHeight) vid.classList.add("landscape");
         };
+        function putar() {
+          vid.muted = false;
+          btn.textContent = "🔊";
+          vid.play();
+          blur.currentTime = vid.currentTime;
+          blur.play().catch(() => {});
+        }
+        tombol.onclick = putar;
+        vid.onclick = () => vid.paused ? putar() : vid.pause();
+        vid.onplay = () => { tombol.style.display = "none"; };
+        vid.onpause = () => { tombol.style.display = "block"; blur.pause(); };
         btn.onclick = () => {
           vid.muted = !vid.muted;
           btn.textContent = vid.muted ? "🔇" : "🔊";
         };
-        vid.onclick = () => vid.paused ? vid.play() : vid.pause();
-
         if (i === 2) {
           const ad = document.createElement("div");
           ad.className = "slide iklan";
-          ad.innerHTML = `
-            <div>
-              <h2>MASTERFILM</h2>
-              <p style="margin-top:10px">Klik untuk lanjut nonton</p>
-              <button>▶ Lanjut</button>
-            </div>`;
+          ad.innerHTML = `<div><h2>MASTERFILM</h2><p style="margin-top:10px">Klik untuk lanjut nonton</p><button>▶ Lanjut</button></div>`;
           feed.appendChild(ad);
           ad.querySelector("button").onclick = (e) => {
             if (!sudahIklan) {
@@ -343,24 +216,13 @@
           };
         }
       });
-
       const obs = new IntersectionObserver(es => {
         es.forEach(e => {
           const vid = e.target.querySelector(".utama");
-          const blur = e.target.querySelector(".blur");
-          if (!vid) return;
-          if (e.isIntersecting) {
-            vid.play().catch(() => {});
-            if (blur) blur.play().catch(() => {});
-          } else {
-            vid.pause();
-            if (blur) blur.pause();
-          }
+          if (vid && !e.isIntersecting) vid.pause();
         });
       }, { threshold: 0.65 });
-
       document.querySelectorAll(".slide").forEach(s => obs.observe(s));
-
       const mulai = feed.children[v - 1];
       if (mulai) mulai.scrollIntoView();
     }
