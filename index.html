@@ -19,7 +19,8 @@ header{position:sticky;top:0;background:#141414;padding:14px;z-index:50;border-b
 .card{cursor:pointer}
 .card video{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#222;display:block}
 .card p{font-size:12px;margin-top:6px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;color:#bbb}
+.tonton{font-size:11px;color:#999;margin-top:3px}
+.meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:#bbb}
 .meta button{background:none;border:0;color:#bbb;font-size:11px;cursor:pointer;padding:2px 0}
 .meta .share{margin-left:auto;font-size:14px}
 .meta .liked{color:#e50914}
@@ -33,6 +34,11 @@ header{position:sticky;top:0;background:#141414;padding:14px;z-index:50;border-b
 .judul{position:absolute;left:14px;bottom:76px;right:80px;font-weight:bold;text-shadow:0 2px 8px #000;z-index:2;pointer-events:none}
 .back{position:fixed;top:14px;left:14px;z-index:110;background:rgba(0,0,0,.6);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
 .btn{display:inline-block;background:#e50914;color:#fff;padding:14px 28px;border-radius:30px;text-decoration:none;font-weight:bold}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;display:flex;align-items:flex-end}
+.sheet{background:#1c1c1c;width:100%;border-radius:16px 16px 0 0;padding:16px}
+.sheet h3{font-size:14px;margin-bottom:12px}
+.sheet button{display:block;width:100%;padding:14px;margin-top:8px;border:0;border-radius:10px;background:#2a2a2a;color:#fff;font-size:14px;cursor:pointer;text-align:left}
+.sheet .batal{background:none;text-align:center;color:#999}
 </style>
 </head>
 <body>
@@ -62,6 +68,31 @@ const simpan=JSON.parse(localStorage.getItem('mf')||'{}');
 function data(i){return simpan[i]||(simpan[i]={tonton:0,like:0,liked:false});}
 function save(){localStorage.setItem('mf',JSON.stringify(simpan));}
 function fmt(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'rb':n;}
+
+function menuShare(v,i){
+  const link=location.origin+location.pathname+'?v='+i;
+  const bg=document.createElement('div');
+  bg.className='sheetbg';
+  bg.innerHTML=`<div class="sheet">
+    <h3>${v.j}</h3>
+    <button id="salin">📋 Salin Link</button>
+    <button id="bagikan">↗ Bagikan</button>
+    <button class="batal" id="batal">Batal</button>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick=e=>{if(e.target===bg)bg.remove();};
+  bg.querySelector('#batal').onclick=()=>bg.remove();
+  bg.querySelector('#salin').onclick=async()=>{
+    await navigator.clipboard.writeText(link);
+    bg.querySelector('#salin').textContent='✅ Link Tersalin';
+    setTimeout(()=>bg.remove(),800);
+  };
+  bg.querySelector('#bagikan').onclick=()=>{
+    bg.remove();
+    if(navigator.share){navigator.share({title:v.j,text:'Tonton '+v.j+' di MASTERFILM',url:link});}
+    else{window.open('https://wa.me/?text='+encodeURIComponent('Tonton '+v.j+' di MASTERFILM '+link),'_blank');}
+  };
+}
 
 function renderHome(){
   const kats=['Semua',...new Set(videos.map(v=>v.k))];
@@ -94,25 +125,21 @@ function renderGrid(){
     card.className='card';
     card.innerHTML=`<video preload="metadata" muted playsinline src="${v.url}#t=0.5"></video>
     <p>${v.j}</p>
+    <div class="tonton">${fmt(d.tonton)}x ditonton</div>
     <div class="meta">
-      <span>👁 ${fmt(d.tonton)}</span>
       <button class="like ${d.liked?'liked':''}">${d.liked?'❤️':'🤍'} ${fmt(d.like)}</button>
       <button class="share">↗</button>
     </div>`;
-    card.onclick=()=>{
-      d.tonton++;save();renderGrid();bukaFeed(i);
-    };
+    card.onclick=()=>{d.tonton++;save();renderGrid();bukaFeed(i);};
     card.querySelector('.like').onclick=e=>{
       e.stopPropagation();
       d.liked=!d.liked;
       d.like+=d.liked?1:-1;
       save();renderGrid();
     };
-    card.querySelector('.share').onclick=async e=>{
+    card.querySelector('.share').onclick=e=>{
       e.stopPropagation();
-      const link=location.origin+location.pathname+'?v='+i;
-      if(navigator.share){navigator.share({title:v.j,text:'Tonton '+v.j+' di MASTERFILM',url:link});}
-      else{await navigator.clipboard.writeText(link);alert('Link disalin: '+link);}
+      menuShare(v,i);
     };
     grid.appendChild(card);
     if(urutan===1){
