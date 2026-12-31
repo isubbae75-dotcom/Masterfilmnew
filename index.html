@@ -26,11 +26,18 @@
     .poster { position: relative; aspect-ratio: 9/14; background: #1a1a1a; overflow: hidden; border-radius: 10px; }
     .poster video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .poster .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; text-shadow: 0 1px 6px #000; }
-    .poster .titik3 { position: absolute; top: 2px; right: 2px; z-index: 2; border: 0; background: none; color: #fff; font-size: 22px; font-weight: bold; line-height: 1; padding: 6px 8px; cursor: pointer; text-shadow: 0 1px 6px #000; }
+    .poster .titik3 { position: absolute; top: 2px; right: 2px; z-index: 3; border: 0; background: none; color: #fff; font-size: 22px; font-weight: bold; line-height: 1; padding: 6px 8px; cursor: pointer; text-shadow: 0 1px 6px #000; }
+    .menu-share { position: absolute; top: 34px; right: 6px; z-index: 4; display: none; min-width: 118px; background: #222; border: 1px solid #444; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.7); }
+    .menu-share.buka { display: block; }
+    .menu-share button { display: block; width: 100%; padding: 11px 14px; border: 0; background: none; color: #fff; font-size: 14px; text-align: left; cursor: pointer; }
+    .menu-share button + button { border-top: 1px solid #3a3a3a; }
+    .menu-share button:active { background: #333; }
     .judul-bawah { font-size: 12px; font-weight: bold; text-align: center; margin-top: 6px; line-height: 1.3; word-break: break-word; }
     .angka-bawah { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #ccc; margin-top: 3px; padding: 0 2px; }
     .angka-bawah .suka { border: 0; background: none; color: #fff; font-size: 10px; cursor: pointer; }
     .kosong { text-align: center; padding: 40px 20px; color: #ccc; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 100; padding: 11px 20px; border-radius: 50px; background: #fff; color: #000; font-size: 14px; font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .toast.muncul { opacity: 1; }
     .feed { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; }
     .slide { height: 100dvh; scroll-snap-align: start; position: relative; display: flex; align-items: center; justify-content: center; background: #000; text-align: center; overflow: hidden; }
     .slide video.utama { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
@@ -53,6 +60,7 @@
 </head>
 <body>
   <div id="app"></div>
+  <div class="toast" id="toast">Link tersalin</div>
   <script>
     const smartlink = "https://full-measure.org/4/3f685126a3ad81ca89eeff41baf4ea51";
     const videos = [
@@ -75,13 +83,26 @@
       const x = localStorage.getItem(key);
       return x === null ? awal : parseInt(x);
     }
+    function linkVideo(i) {
+      return location.origin + location.pathname + "?v=" + (i + 1);
+    }
     function bagikan(i) {
-      const url = location.origin + location.pathname + "?v=" + (i + 1);
+      const url = linkVideo(i);
       if (navigator.share) {
         navigator.share({ title: videos[i].judul, text: "Nonton " + videos[i].judul + " di MASTERFILM", url: url }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url);
-        alert("Link tersalin: " + url);
+      } else {
+        salin(i);
+      }
+    }
+    function salin(i) {
+      const url = linkVideo(i);
+      const toast = document.getElementById("toast");
+      function tampil() {
+        toast.classList.add("muncul");
+        setTimeout(() => toast.classList.remove("muncul"), 1800);
+      }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(tampil).catch(() => prompt("Salin link ini:", url));
       } else {
         prompt("Salin link ini:", url);
       }
@@ -139,6 +160,10 @@
                 <video src="${x.file}#t=2" muted playsinline preload="metadata"></video>
                 <div class="play">▶</div>
                 <button class="titik3" data-i="${x.i}">⋮</button>
+                <div class="menu-share">
+                  <button class="menu-bagikan" data-i="${x.i}">Share</button>
+                  <button class="menu-salin" data-i="${x.i}">Copy link</button>
+                </div>
               </div>
               <div class="judul-bawah">${x.judul}</div>
               <div class="angka-bawah">
@@ -166,9 +191,32 @@
           };
         });
         isi.querySelectorAll(".titik3").forEach(b => {
-          b.onclick = (e) => { e.stopPropagation(); bagikan(parseInt(b.dataset.i)); };
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const menu = b.parentElement.querySelector(".menu-share");
+            const sedangBuka = menu.classList.contains("buka");
+            document.querySelectorAll(".menu-share").forEach(m => m.classList.remove("buka"));
+            if (!sedangBuka) menu.classList.add("buka");
+          };
+        });
+        isi.querySelectorAll(".menu-bagikan").forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            document.querySelectorAll(".menu-share").forEach(m => m.classList.remove("buka"));
+            bagikan(parseInt(b.dataset.i));
+          };
+        });
+        isi.querySelectorAll(".menu-salin").forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            document.querySelectorAll(".menu-share").forEach(m => m.classList.remove("buka"));
+            salin(parseInt(b.dataset.i));
+          };
         });
       }
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".menu-share").forEach(m => m.classList.remove("buka"));
+      });
       document.getElementById("cari").oninput = (e) => { kata = e.target.value; gambarGaleri(); };
       gambarKategori();
       gambarGaleri();
