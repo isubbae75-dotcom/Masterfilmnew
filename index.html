@@ -37,11 +37,16 @@
     .slide video.landscape { object-fit: contain; }
     .blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(30px) brightness(.6); transform: scale(1.2); }
     .tombol-putar { position: absolute; z-index: 3; border: 0; background: none; color: #fff; font-size: 44px; cursor: pointer; text-shadow: 0 2px 10px #000; }
-    .judul-nonton { position: absolute; left: 14px; bottom: 28px; z-index: 2; max-width: 70%; text-align: left; font-size: 20px; font-weight: bold; line-height: 1.3; text-shadow: 0 1px 6px #000; }
+    .judul-nonton { position: absolute; left: 14px; bottom: 76px; z-index: 2; max-width: 70%; text-align: left; font-size: 20px; font-weight: bold; line-height: 1.3; text-shadow: 0 1px 6px #000; }
     .judul-nonton small { display: block; font-size: 12px; font-weight: normal; color: #ddd; margin-top: 4px; }
-    .suara { position: absolute; right: 14px; bottom: 28px; z-index: 2; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 22px; }
+    .suara { position: absolute; right: 14px; bottom: 76px; z-index: 2; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 22px; }
     .kembali { position: absolute; left: 14px; top: 14px; z-index: 2; padding: 10px 14px; border-radius: 50px; background: rgba(0,0,0,.55); color: #fff; text-decoration: none; font-size: 14px; }
     .bagikan-nonton { position: absolute; right: 14px; top: 14px; z-index: 2; padding: 10px 14px; border: 0; border-radius: 50px; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; cursor: pointer; }
+    .kontrol { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 22px 14px 14px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+    .kontrol .baris { display: flex; align-items: center; gap: 10px; }
+    .kontrol .playpause { flex: 0 0 auto; border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; padding: 4px 2px; }
+    .kontrol input[type=range] { flex: 1; accent-color: #e50914; height: 24px; }
+    .kontrol .waktu { flex: 0 0 auto; font-size: 12px; color: #ddd; }
     .iklan { background: linear-gradient(180deg, #2b0005, #7f1d1d); padding: 24px; }
     .iklan button { margin-top: 20px; padding: 16px 28px; border: 0; border-radius: 50px; background: #e50914; color: #fff; font-size: 17px; font-weight: bold; }
   </style>
@@ -59,6 +64,11 @@
       if (n >= 1000000) return (n / 1000000).toFixed(1).replace(".0", "") + " jt";
       if (n >= 1000) return (n / 1000).toFixed(1).replace(".0", "") + " rb";
       return n;
+    }
+    function formatWaktu(d) {
+      if (!isFinite(d)) return "0:00";
+      const m = Math.floor(d / 60), s = Math.floor(d % 60);
+      return m + ":" + String(s).padStart(2, "0");
     }
     function ambil(key, awal) {
       const x = localStorage.getItem(key);
@@ -175,15 +185,26 @@
           <video class="utama" src="${x.file}#t=2" loop playsinline preload="metadata"></video>
           <button class="tombol-putar">▶</button>
           <div class="judul-nonton">${x.judul}<small>${formatAngka(ambil("tayang_" + x.file, x.tayangan))} tayangan • ${x.kategori}</small></div>
-          <button class="suara">🔊</button>`;
+          <button class="suara">🔊</button>
+          <div class="kontrol">
+            <div class="baris">
+              <button class="playpause">▶</button>
+              <input type="range" class="geser" min="0" max="100" value="0" step="0.1">
+              <span class="waktu">0:00 / 0:00</span>
+            </div>
+          </div>`;
         feed.appendChild(s);
         const vid = s.querySelector(".utama");
         const blur = s.querySelector(".blur");
         const btn = s.querySelector(".suara");
         const tombol = s.querySelector(".tombol-putar");
+        const playpause = s.querySelector(".playpause");
+        const geser = s.querySelector(".geser");
+        const waktu = s.querySelector(".waktu");
         s.querySelector(".bagikan-nonton").onclick = () => bagikan(i);
         vid.onloadedmetadata = () => {
           if (vid.videoWidth > vid.videoHeight) vid.classList.add("landscape");
+          waktu.textContent = formatWaktu(vid.currentTime) + " / " + formatWaktu(vid.duration);
         };
         function putar() {
           vid.muted = false;
@@ -193,12 +214,24 @@
           blur.play().catch(() => {});
         }
         tombol.onclick = putar;
+        playpause.onclick = () => vid.paused ? putar() : vid.pause();
         vid.onclick = () => vid.paused ? putar() : vid.pause();
-        vid.onplay = () => { tombol.style.display = "none"; };
-        vid.onpause = () => { tombol.style.display = "block"; blur.pause(); };
+        vid.onplay = () => { tombol.style.display = "none"; playpause.textContent = "⏸"; };
+        vid.onpause = () => { tombol.style.display = "block"; playpause.textContent = "▶"; blur.pause(); };
         btn.onclick = () => {
           vid.muted = !vid.muted;
           btn.textContent = vid.muted ? "🔇" : "🔊";
+        };
+        vid.ontimeupdate = () => {
+          if (vid.duration) geser.value = vid.currentTime / vid.duration * 100;
+          waktu.textContent = formatWaktu(vid.currentTime) + " / " + formatWaktu(vid.duration);
+        };
+        geser.oninput = () => {
+          if (vid.duration) {
+            vid.currentTime = geser.value / 100 * vid.duration;
+            blur.currentTime = vid.currentTime;
+            waktu.textContent = formatWaktu(vid.currentTime) + " / " + formatWaktu(vid.duration);
+          }
         };
         if (i === 2) {
           const ad = document.createElement("div");
