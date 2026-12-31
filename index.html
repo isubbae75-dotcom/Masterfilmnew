@@ -33,7 +33,7 @@ header{position:sticky;top:0;background:#141414;padding:14px;z-index:50;border-b
 .slide video{width:100%;height:100%;object-fit:contain;background:#000}
 .judul{position:absolute;left:14px;bottom:120px;right:80px;font-weight:bold;text-shadow:0 2px 8px #000;z-index:2;pointer-events:none}
 .back{position:fixed;top:14px;left:14px;z-index:110;background:rgba(0,0,0,.6);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
-.btn{display:inline-block;background:#e50914;color:#fff;padding:14px 28px;border-radius:30px;text-decoration:none;font-weight:bold}
+.btn{display:inline-block;background:#e50914;color:#fff;padding:16px 30px;border-radius:30px;text-decoration:none;font-weight:bold;font-size:16px;border:0;cursor:pointer}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:140;display:flex;align-items:flex-end}
 .sheet{background:#1c1c1c;width:100%;border-radius:16px 16px 0 0;padding:16px}
 .sheet h3{font-size:14px;margin-bottom:12px}
@@ -159,37 +159,38 @@ function renderGrid(){
 }
 
 function bukaFeed(mulai){
+  const v=videos[mulai];
   const feed=document.createElement('div');
   feed.className='feed';
   const back=document.createElement('button');
   back.className='back';back.textContent='←';
-  back.onclick=()=>{feed.remove();back.remove();};
+  function tutup(){feed.remove();back.remove();window.scrollTo(0,0);}
+  back.onclick=tutup;
   document.body.appendChild(feed);
   document.body.appendChild(back);
-  const slides=[];
-  videos.forEach((v,i)=>{
-    const slide=document.createElement('div');
-    slide.className='slide';
-    slide.innerHTML=`<video src="${v.url}" controls preload="metadata" loop playsinline></video><div class="judul">${v.j}</div>`;
-    feed.appendChild(slide);
-    slides.push(slide);
-    if(i===2){
-      const adSlide=document.createElement('div');
-      adSlide.className='slide';
-      adSlide.innerHTML=`<div style="text-align:center;padding:20px">
-        <a class="btn" href="https://directyp.org/4/f50c4af079c3efdf5804af5b572356ba" target="_blank">▶ TONTON SEKARANG</a>
-        <div class="adbox" id="banner300"></div></div>`;
-      feed.appendChild(adSlide);
-      const opt=document.createElement('script');
-      opt.text="atOptions={'key':'80dbe09ae47dadad0a177a17e50f79b7','format':'iframe','height':250,'width':300,'params':{}};";
-      adSlide.querySelector('#banner300').appendChild(opt);
-      const bs=document.createElement('script');
-      bs.dataset.cfasync='false';
-      bs.src='https://bancadeltempoidea.org/22/80dbe09ae47dadad0a177a17e50f79b7';
-      adSlide.querySelector('#banner300').appendChild(bs);
-    }
-  });
-  slides[mulai].scrollIntoView();
+
+  const slide=document.createElement('div');
+  slide.className='slide';
+  slide.innerHTML=`<video src="${v.url}" controls preload="metadata" loop playsinline></video><div class="judul">${v.j}</div>`;
+  feed.appendChild(slide);
+
+  const koleksi=document.createElement('div');
+  koleksi.className='slide';
+  koleksi.innerHTML=`<div style="text-align:center;padding:20px">
+    <p style="margin-bottom:18px;font-size:15px">Mau lihat video lainnya?</p>
+    <button class="btn" id="keBeranda">👉 Klik Koleksi Lengkap</button>
+    <div class="adbox" id="banner300"></div>
+    <a class="btn" style="background:#333;font-size:14px;padding:12px 24px" href="https://directyp.org/4/f50c4af079c3efdf5804af5b572356ba" target="_blank">▶ TONTON SEKARANG</a>
+  </div>`;
+  feed.appendChild(koleksi);
+  koleksi.querySelector('#keBeranda').onclick=tutup;
+  const opt=document.createElement('script');
+  opt.text="atOptions={'key':'80dbe09ae47dadad0a177a17e50f79b7','format':'iframe','height':250,'width':300,'params':{}};";
+  koleksi.querySelector('#banner300').appendChild(opt);
+  const bs=document.createElement('script');
+  bs.dataset.cfasync='false';
+  bs.src='https://bancadeltempoidea.org/22/80dbe09ae47dadad0a177a17e50f79b7';
+  koleksi.querySelector('#banner300').appendChild(bs);
 }
 renderHome();
 const dariLink=parseInt(new URLSearchParams(location.search).get('v'));
