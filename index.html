@@ -61,7 +61,7 @@ const videos=[
 {j:"Video 1",k:"Indonesia",url:"vidio1.mp4"},
 {j:"Video 2",k:"Indonesia",url:"vidio2.mp4"},
 {j:"Video 3",k:"Indonesia",url:"vidio3.mp4"},
-{j:"mom_sun_havefun",k:"Update",url:"mom_sun_havefun.mp4"} 
+{j:"mom_sun_havefun",k:"Update",url:"mom_sun_havefun.mp4"}
 ];
 const app=document.getElementById('app');
 let katAktif='Semua', kata='';
@@ -166,11 +166,13 @@ function bukaFeed(mulai){
   back.onclick=()=>{feed.remove();back.remove();};
   document.body.appendChild(feed);
   document.body.appendChild(back);
+  const slides=[];
   videos.forEach((v,i)=>{
     const slide=document.createElement('div');
     slide.className='slide';
     slide.innerHTML=`<video src="${v.url}" controls autoplay muted loop playsinline></video><div class="judul">${v.j}</div>`;
     feed.appendChild(slide);
+    slides.push(slide);
     if(i===2){
       const adSlide=document.createElement('div');
       adSlide.className='slide';
@@ -187,7 +189,7 @@ function bukaFeed(mulai){
       adSlide.querySelector('#banner300').appendChild(bs);
     }
   });
-  feed.children[mulai].scrollIntoView();
+  slides[mulai].scrollIntoView();
 }
 renderHome();
 const dariLink=parseInt(new URLSearchParams(location.search).get('v'));
