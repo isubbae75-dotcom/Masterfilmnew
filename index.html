@@ -19,6 +19,10 @@ header{position:sticky;top:0;background:#141414;padding:14px;z-index:50;border-b
 .card{cursor:pointer}
 .card video{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#222;display:block}
 .card p{font-size:12px;margin-top:6px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;color:#bbb}
+.meta button{background:none;border:0;color:#bbb;font-size:11px;cursor:pointer;padding:2px 0}
+.meta .share{margin-left:auto;font-size:14px}
+.meta .liked{color:#e50914}
 .adbox{display:flex;justify-content:center;margin:14px auto;max-width:100%;overflow:hidden}
 .adsticky{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:90;background:#000;line-height:0}
 .adspace{height:58px}
@@ -36,7 +40,6 @@ header{position:sticky;top:0;background:#141414;padding:14px;z-index:50;border-b
 <a class="toast" href="https://t.me/+fnK1qInViNZlZGQ1" target="_blank">✈ GRUP TELEGRAM</a>
 <div class="adspace"></div>
 
-<!-- Banner 320x50 nempel di bawah -->
 <div class="adsticky">
 <script>
 atOptions={'key':'f946ffc862ae6d983aec2ef00b59ba7b','format':'iframe','height':50,'width':320,'params':{}};
@@ -44,19 +47,21 @@ atOptions={'key':'f946ffc862ae6d983aec2ef00b59ba7b','format':'iframe','height':5
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/f946ffc862ae6d983aec2ef00b59ba7b"></script>
 </div>
 
-<!-- Popunder -->
 <script data-cfasync="false" src="https://aarems.org/1/865c10684ea2eff22f197a74ff038ddf"></script>
-<!-- Social Bar -->
 <script data-cfasync="false" src="https://bancadeltempoidea.org/14/1bf6dfae854cddf7ae649be6d941b130"></script>
 
 <script>
 const videos=[
 {j:"Video 1",k:"Indonesia",url:"vidio1.mp4"},
 {j:"Video 2",k:"Indonesia",url:"vidio2.mp4"},
-{j:"Video 3",k:"Indonesia",url:"vidio3.mp4"},
+{j:"Video 3",k:"Indonesia",url:"vidio3.mp4"}
 ];
 const app=document.getElementById('app');
 let katAktif='Semua', kata='';
+const simpan=JSON.parse(localStorage.getItem('mf')||'{}');
+function data(i){return simpan[i]||(simpan[i]={tonton:0,like:0,liked:false});}
+function save(){localStorage.setItem('mf',JSON.stringify(simpan));}
+function fmt(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'rb':n;}
 
 function renderHome(){
   const kats=['Semua',...new Set(videos.map(v=>v.k))];
@@ -82,15 +87,35 @@ function renderHome(){
 function renderGrid(){
   const grid=document.getElementById('grid');
   grid.innerHTML='';
-  const data=videos.filter(v=>(katAktif==='Semua'||v.k===katAktif)&&v.j.toLowerCase().includes(kata.toLowerCase()));
-  data.forEach((v,i)=>{
+  const list=videos.map((v,i)=>({v,i})).filter(({v})=>(katAktif==='Semua'||v.k===katAktif)&&v.j.toLowerCase().includes(kata.toLowerCase()));
+  list.forEach(({v,i},urutan)=>{
+    const d=data(i);
     const card=document.createElement('div');
     card.className='card';
-    card.innerHTML=`<video preload="metadata" muted playsinline src="${v.url}#t=0.5"></video><p>${v.j}</p>`;
-    card.onclick=()=>bukaFeed(videos.indexOf(v));
+    card.innerHTML=`<video preload="metadata" muted playsinline src="${v.url}#t=0.5"></video>
+    <p>${v.j}</p>
+    <div class="meta">
+      <span>👁 ${fmt(d.tonton)}</span>
+      <button class="like ${d.liked?'liked':''}">${d.liked?'❤️':'🤍'} ${fmt(d.like)}</button>
+      <button class="share">↗</button>
+    </div>`;
+    card.onclick=()=>{
+      d.tonton++;save();renderGrid();bukaFeed(i);
+    };
+    card.querySelector('.like').onclick=e=>{
+      e.stopPropagation();
+      d.liked=!d.liked;
+      d.like+=d.liked?1:-1;
+      save();renderGrid();
+    };
+    card.querySelector('.share').onclick=async e=>{
+      e.stopPropagation();
+      const link=location.origin+location.pathname+'?v='+i;
+      if(navigator.share){navigator.share({title:v.j,text:'Tonton '+v.j+' di MASTERFILM',url:link});}
+      else{await navigator.clipboard.writeText(link);alert('Link disalin: '+link);}
+    };
     grid.appendChild(card);
-    // Native Banner setelah koleksi film ke-2
-    if(i===1){
+    if(urutan===1){
       const ad=document.createElement('div');
       ad.className='adbox';
       ad.style.gridColumn='1 / -1';
@@ -102,7 +127,7 @@ function renderGrid(){
       document.body.appendChild(s);
     }
   });
-  if(!data.length)grid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:30px">Film tidak ditemukan</p>';
+  if(!list.length)grid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:30px">Film tidak ditemukan</p>';
 }
 
 function bukaFeed(mulai){
@@ -118,7 +143,6 @@ function bukaFeed(mulai){
     slide.className='slide';
     slide.innerHTML=`<video src="${v.url}" controls autoplay muted loop playsinline></video><div class="judul">${v.j}</div>`;
     feed.appendChild(slide);
-    // Slide iklan setelah video ke-3: Smartlink + Banner 300x250
     if(i===2){
       const adSlide=document.createElement('div');
       adSlide.className='slide';
@@ -138,6 +162,8 @@ function bukaFeed(mulai){
   feed.children[mulai].scrollIntoView();
 }
 renderHome();
+const dariLink=parseInt(new URLSearchParams(location.search).get('v'));
+if(!isNaN(dariLink)&&videos[dariLink])bukaFeed(dariLink);
 </script>
 </body>
 </html>
