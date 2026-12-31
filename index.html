@@ -10,7 +10,6 @@
     h1 { text-align: center; padding: 18px 0 12px; letter-spacing: 2px; }
     h1 span { color: #ff1e1e; }
 
-    /* Sambutan */
     .sambutan {
       position: fixed; inset: 0; z-index: 99;
       display: flex; flex-direction: column;
@@ -32,7 +31,6 @@
       cursor: pointer;
     }
 
-    /* Pencarian dan kategori */
     .atas {
       padding: 0 12px 12px; position: sticky; top: 0;
       background: #000; z-index: 5;
@@ -52,11 +50,16 @@
       background: #e50914; border-color: #e50914; font-weight: bold;
     }
 
-    /* Galeri */
-    .galeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    /* Galeri: poster lebih kecil, ada jarak */
+    .galeri {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px 10px; padding: 4px 12px 20px;
+    }
+    .kartu { cursor: pointer; }
     .poster {
-      position: relative; aspect-ratio: 9/16;
-      background: #1a1a1a; overflow: hidden; cursor: pointer;
+      position: relative; aspect-ratio: 9/14;
+      background: #1a1a1a; overflow: hidden;
+      border-radius: 10px;
     }
     .poster video {
       width: 100%; height: 100%;
@@ -65,28 +68,25 @@
     .poster .play {
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 34px; text-shadow: 0 1px 6px #000;
+      font-size: 28px; text-shadow: 0 1px 6px #000;
     }
-    .poster .bawah {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      padding: 22px 6px 6px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, .85));
-    }
-    .poster .judul {
+    /* Nama video di bawah poster */
+    .judul-bawah {
       font-size: 12px; font-weight: bold;
-      text-shadow: 0 1px 4px #000; margin-bottom: 4px;
+      text-align: center; margin-top: 6px;
+      line-height: 1.3; word-break: break-word;
     }
-    .poster .angka {
+    .angka-bawah {
       display: flex; justify-content: space-between;
-      align-items: center; font-size: 12px;
+      align-items: center; font-size: 11px;
+      color: #ccc; margin-top: 3px; padding: 0 2px;
     }
-    .poster .suka {
+    .angka-bawah .suka {
       border: 0; background: none; color: #fff;
-      font-size: 13px; cursor: pointer;
+      font-size: 12px; cursor: pointer;
     }
     .kosong { text-align: center; padding: 40px 20px; color: #ccc; }
 
-    /* Nonton */
     .feed { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; }
     .slide {
       height: 100dvh; scroll-snap-align: start;
@@ -117,7 +117,6 @@
       text-decoration: none; font-size: 14px;
     }
 
-    /* Iklan */
     .iklan { background: linear-gradient(180deg, #2b0005, #7f1d1d); padding: 24px; }
     .iklan button {
       margin-top: 20px; padding: 16px 28px; border: 0;
@@ -132,9 +131,8 @@
   <script>
     const smartlink = "https://full-measure.org/4/3f685126a3ad81ca89eeff41baf4ea51";
 
-    // Tambah video di sini, kategori bebas, tayangan dan suka angka awal
     const videos = [
-      { file: "vidio1.mp4", judul: "Video 1", kategori: "Film", tayangan: 1200, suka: 85 },
+      { file: "vidio1.mp4", judul: "vidio1", kategori: "Film", tayangan: 1200, suka: 85 },
     ];
 
     const app = document.getElementById("app");
@@ -152,7 +150,6 @@
     }
 
     if (!v) {
-      // ===== Galeri =====
       let katAktif = "Semua";
       let kata = "";
       const semuaKat = ["Semua", ...new Set(videos.map(x => x.kategori))];
@@ -218,22 +215,22 @@
           const suka = ambil("suka_" + x.file, x.suka);
           const disukai = localStorage.getItem("disukai_" + x.file) === "1";
           return `
-            <div class="poster" data-i="${x.i}">
-              <video src="${x.file}#t=2" muted playsinline preload="metadata"></video>
-              <div class="play">▶</div>
-              <div class="bawah">
-                <div class="judul">${x.judul}</div>
-                <div class="angka">
-                  <span>👁 ${formatAngka(tayang)}</span>
-                  <button class="suka" data-file="${x.file}" data-awal="${x.suka}">
-                    ${disukai ? "❤️" : "🤍"} ${formatAngka(suka)}
-                  </button>
-                </div>
+            <div class="kartu" data-i="${x.i}">
+              <div class="poster">
+                <video src="${x.file}#t=2" muted playsinline preload="metadata"></video>
+                <div class="play">▶</div>
+              </div>
+              <div class="judul-bawah">${x.judul}</div>
+              <div class="angka-bawah">
+                <span>👁 ${formatAngka(tayang)}</span>
+                <button class="suka" data-file="${x.file}" data-awal="${x.suka}">
+                  ${disukai ? "❤️" : "🤍"} ${formatAngka(suka)}
+                </button>
               </div>
             </div>`;
         }).join("") + `</div>`;
 
-        isi.querySelectorAll(".poster").forEach(p => {
+        isi.querySelectorAll(".kartu").forEach(p => {
           p.onclick = () => {
             const x = videos[p.dataset.i];
             localStorage.setItem("tayang_" + x.file,
@@ -265,7 +262,6 @@
       gambarGaleri();
 
     } else {
-      // ===== Nonton =====
       let sudahIklan = false;
       app.innerHTML = `<div class="feed" id="feed"></div>`;
       const feed = document.getElementById("feed");
