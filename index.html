@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MASTERFILM</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; color: #fff; font-family: Arial, sans-serif; }
+    h1 { text-align: center; padding: 18px 0 12px; letter-spacing: 2px; }
+    h1 span { color: #ff1e1e; }
+
+    /* Sambutan */
+    .sambutan {
+      position: fixed; inset: 0; z-index: 99;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      background: radial-gradient(circle at center, #3a0007 0%, #000 70%);
+      transition: opacity .5s;
+    }
+    .sambutan.hilang { opacity: 0; pointer-events: none; }
+    .sambutan .logo { font-size: 42px; font-weight: bold; letter-spacing: 3px; }
+    .sambutan .logo span { color: #ff1e1e; }
+    .sambutan p { margin: 16px 0 6px; font-size: 17px; line-height: 1.5; color: #eee; }
+    .sambutan .kecil { font-size: 13px; color: #aaa; margin-bottom: 28px; }
+    .sambutan button {
+      padding: 16px 44px; border: 0; border-radius: 50px;
+      background: #e50914; color: #fff;
+      font-size: 18px; font-weight: bold;
+      box-shadow: 0 4px 24px rgba(229, 9, 20, .55);
+      cursor: pointer;
+    }
+
+    /* Pencarian dan kategori */
+    .atas {
+      padding: 0 12px 12px; position: sticky; top: 0;
+      background: #000; z-index: 5;
+    }
+    .cari {
+      width: 100%; padding: 13px 16px; border-radius: 50px;
+      border: 1px solid #333; background: #1a1a1a;
+      color: #fff; font-size: 15px;
+    }
+    .kategori { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 2px; }
+    .kategori button {
+      flex: 0 0 auto; padding: 8px 16px; border-radius: 50px;
+      border: 1px solid #444; background: #1a1a1a;
+      color: #fff; font-size: 14px;
+    }
+    .kategori button.aktif {
+      background: #e50914; border-color: #e50914; font-weight: bold;
+    }
+
+    /* Galeri */
+    .galeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .poster {
+      position: relative; aspect-ratio: 9/16;
+      background: #1a1a1a; overflow: hidden; cursor: pointer;
+    }
+    .poster video {
+      width: 100%; height: 100%;
+      object-fit: cover; pointer-events: none;
+    }
+    .poster .play {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; text-shadow: 0 1px 6px #000;
+    }
+    .poster .bawah {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 22px 6px 6px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+    }
+    .poster .judul {
+      font-size: 12px; font-weight: bold;
+      text-shadow: 0 1px 4px #000; margin-bottom: 4px;
+    }
+    .poster .angka {
+      display: flex; justify-content: space-between;
+      align-items: center; font-size: 12px;
+    }
+    .poster .suka {
+      border: 0; background: none; color: #fff;
+      font-size: 13px; cursor: pointer;
+    }
+    .kosong { text-align: center; padding: 40px 20px; color: #ccc; }
+
+    /* Nonton */
+    .feed { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; }
+    .slide {
+      height: 100dvh; scroll-snap-align: start;
+      position: relative; display: flex;
+      align-items: center; justify-content: center;
+      background: #000; text-align: center; overflow: hidden;
+    }
+    .slide video.utama {
+      width: 100%; height: 100%; object-fit: cover;
+      position: relative; z-index: 1;
+    }
+    .slide video.landscape { object-fit: contain; }
+    .blur {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+      filter: blur(30px) brightness(.6);
+      transform: scale(1.2);
+    }
+    .suara {
+      position: absolute; right: 14px; bottom: 28px; z-index: 2;
+      width: 48px; height: 48px; border: 0; border-radius: 50%;
+      background: rgba(0, 0, 0, .55); color: #fff; font-size: 22px;
+    }
+    .kembali {
+      position: absolute; left: 14px; top: 14px; z-index: 2;
+      padding: 10px 14px; border-radius: 50px;
+      background: rgba(0, 0, 0, .55); color: #fff;
+      text-decoration: none; font-size: 14px;
+    }
+
+    /* Iklan */
+    .iklan { background: linear-gradient(180deg, #2b0005, #7f1d1d); padding: 24px; }
+    .iklan button {
+      margin-top: 20px; padding: 16px 28px; border: 0;
+      border-radius: 50px; background: #e50914; color: #fff;
+      font-size: 17px; font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const smartlink = "https://full-measure.org/4/3f685126a3ad81ca89eeff41baf4ea51";
+
+    // Tambah video di sini, kategori bebas, tayangan dan suka angka awal
+    const videos = [
+      { file: "vidio1.mp4", judul: "Video 1", kategori: "Film", tayangan: 1200, suka: 85 },
+    ];
+
+    const app = document.getElementById("app");
+    const v = parseInt(new URLSearchParams(location.search).get("v"));
+
+    function formatAngka(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(".0", "") + " jt";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(".0", "") + " rb";
+      return n;
+    }
+
+    function ambil(key, awal) {
+      const x = localStorage.getItem(key);
+      return x === null ? awal : parseInt(x);
+    }
+
+    if (!v) {
+      // ===== Galeri =====
+      let katAktif = "Semua";
+      let kata = "";
+      const semuaKat = ["Semua", ...new Set(videos.map(x => x.kategori))];
+
+      app.innerHTML = `
+        <h1><span>MASTER</span>FILM</h1>
+        <div class="atas">
+          <input class="cari" id="cari" placeholder="🔍 Cari video...">
+          <div class="kategori" id="kategori"></div>
+        </div>
+        <div id="isi"></div>
+      `;
+
+      if (!sessionStorage.getItem("sudahMasuk")) {
+        const s = document.createElement("div");
+        s.className = "sambutan";
+        s.innerHTML = `
+          <div class="logo"><span>MASTER</span>FILM</div>
+          <p>Selamat datang di MASTERFILM 🎬<br>
+          Koleksi video pilihan buat kamu, gratis dan update tiap hari.</p>
+          <div class="kecil">Siapin cemilan, duduk santai, selamat menonton 🍿</div>
+          <button id="masuk">▶ Masuk</button>
+        `;
+        document.body.appendChild(s);
+        document.getElementById("masuk").onclick = () => {
+          sessionStorage.setItem("sudahMasuk", "1");
+          s.classList.add("hilang");
+          setTimeout(() => s.remove(), 550);
+        };
+      }
+
+      const katBox = document.getElementById("kategori");
+      const isi = document.getElementById("isi");
+
+      function gambarKategori() {
+        katBox.innerHTML = semuaKat.map(k =>
+          `<button class="${k === katAktif ? "aktif" : ""}" data-k="${k}">${k}</button>`
+        ).join("");
+        katBox.querySelectorAll("button").forEach(b => {
+          b.onclick = () => {
+            katAktif = b.dataset.k;
+            gambarKategori();
+            gambarGaleri();
+          };
+        });
+      }
+
+      function gambarGaleri() {
+        const hasil = videos
+          .map((x, i) => ({ ...x, i }))
+          .filter(x =>
+            (katAktif === "Semua" || x.kategori === katAktif) &&
+            x.judul.toLowerCase().includes(kata.toLowerCase())
+          );
+
+        if (hasil.length === 0) {
+          isi.innerHTML = `<div class="kosong">Video tidak ditemukan</div>`;
+          return;
+        }
+
+        isi.innerHTML = `<div class="galeri">` + hasil.map(x => {
+          const tayang = ambil("tayang_" + x.file, x.tayangan);
+          const suka = ambil("suka_" + x.file, x.suka);
+          const disukai = localStorage.getItem("disukai_" + x.file) === "1";
+          return `
+            <div class="poster" data-i="${x.i}">
+              <video src="${x.file}#t=2" muted playsinline preload="metadata"></video>
+              <div class="play">▶</div>
+              <div class="bawah">
+                <div class="judul">${x.judul}</div>
+                <div class="angka">
+                  <span>👁 ${formatAngka(tayang)}</span>
+                  <button class="suka" data-file="${x.file}" data-awal="${x.suka}">
+                    ${disukai ? "❤️" : "🤍"} ${formatAngka(suka)}
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join("") + `</div>`;
+
+        isi.querySelectorAll(".poster").forEach(p => {
+          p.onclick = () => {
+            const x = videos[p.dataset.i];
+            localStorage.setItem("tayang_" + x.file,
+              ambil("tayang_" + x.file, x.tayangan) + 1);
+            location.href = "?v=" + (parseInt(p.dataset.i) + 1);
+          };
+        });
+
+        isi.querySelectorAll(".suka").forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const file = b.dataset.file;
+            const awal = parseInt(b.dataset.awal);
+            const disukai = localStorage.getItem("disukai_" + file) === "1";
+            localStorage.setItem("suka_" + file,
+              ambil("suka_" + file, awal) + (disukai ? -1 : 1));
+            localStorage.setItem("disukai_" + file, disukai ? "0" : "1");
+            gambarGaleri();
+          };
+        });
+      }
+
+      document.getElementById("cari").oninput = (e) => {
+        kata = e.target.value;
+        gambarGaleri();
+      };
+
+      gambarKategori();
+      gambarGaleri();
+
+    } else {
+      // ===== Nonton =====
+      let sudahIklan = false;
+      app.innerHTML = `<div class="feed" id="feed"></div>`;
+      const feed = document.getElementById("feed");
+
+      videos.forEach((x, i) => {
+        const s = document.createElement("div");
+        s.className = "slide";
+        s.innerHTML = `
+          <a class="kembali" href="?">← Koleksi</a>
+          <video class="blur" src="${x.file}" muted playsinline preload="metadata"></video>
+          <video class="utama" src="${x.file}" loop playsinline muted preload="metadata"></video>
+          <button class="suara">🔇</button>
+        `;
+        feed.appendChild(s);
+
+        const vid = s.querySelector(".utama");
+        const btn = s.querySelector(".suara");
+
+        vid.onloadedmetadata = () => {
+          if (vid.videoWidth > vid.videoHeight) vid.classList.add("landscape");
+        };
+        btn.onclick = () => {
+          vid.muted = !vid.muted;
+          btn.textContent = vid.muted ? "🔇" : "🔊";
+        };
+        vid.onclick = () => vid.paused ? vid.play() : vid.pause();
+
+        if (i === 2) {
+          const ad = document.createElement("div");
+          ad.className = "slide iklan";
+          ad.innerHTML = `
+            <div>
+              <h2>MASTERFILM</h2>
+              <p style="margin-top:10px">Klik untuk lanjut nonton</p>
+              <button>▶ Lanjut</button>
+            </div>`;
+          feed.appendChild(ad);
+          ad.querySelector("button").onclick = (e) => {
+            if (!sudahIklan) {
+              sudahIklan = true;
+              e.target.textContent = "▶ Klik Lagi Buat Lanjut";
+              window.open(smartlink, "_blank");
+            } else {
+              ad.nextElementSibling.scrollIntoView({ behavior: "smooth" });
+            }
+          };
+        }
+      });
+
+      const obs = new IntersectionObserver(es => {
+        es.forEach(e => {
+          const vid = e.target.querySelector(".utama");
+          const blur = e.target.querySelector(".blur");
+          if (!vid) return;
+          if (e.isIntersecting) {
+            vid.play().catch(() => {});
+            if (blur) blur.play().catch(() => {});
+          } else {
+            vid.pause();
+            if (blur) blur.pause();
+          }
+        });
+      }, { threshold: 0.65 });
+
+      document.querySelectorAll(".slide").forEach(s => obs.observe(s));
+
+      const mulai = feed.children[v - 1];
+      if (mulai) mulai.scrollIntoView();
+    }
+  </script>
+</body>
+</html>
