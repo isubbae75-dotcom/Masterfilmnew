@@ -76,7 +76,7 @@ const videos=[
 const app=document.getElementById('app');
 let katAktif='Semua', kata='';
 const simpan=JSON.parse(localStorage.getItem('mf')||'{}');
-function data(i){return simpan[i]||(simpan[i]={tonton:0,like:0,liked:false});}
+function data(i){return simpan[i]||(simpan[i]={tonton:5000,like:10000,liked:false});}
 function save(){localStorage.setItem('mf',JSON.stringify(simpan));}
 function fmt(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'rb':n;}
 
