@@ -81,9 +81,12 @@ const videos=[
 ];
 const app=document.getElementById('app');
 let katAktif='Semua', kata='';
-const simpan=JSON.parse(localStorage.getItem('mf2')||'{}');
-function data(i){return simpan[i]||(simpan[i]={tonton:5000,like:10000,liked:false});}
-function save(){localStorage.setItem('mf',JSON.stringify(simpan));}
+const HOST="masterfilm-69dce-default-rtdb.asia-southeast1";
+const DB="https://"+HOST+".firebasedatabase.app/stats";
+let simpan={},likedLocal=JSON.parse(localStorage.getItem('mf_like')||'{}');
+function data(i){if(!simpan[i])simpan[i]={tonton:0,like:0};return{tonton:simpan[i].tonton||0,like:simpan[i].like||0,liked:!!likedLocal[i]};}
+function save(i){if(i!==undefined){localStorage.setItem('mf_like',JSON.stringify(likedLocal));fetch(`${DB}/${i}.json`,{method:'PUT',body:JSON.stringify({tonton:simpan[i].tonton,like:simpan[i].like})});}}
+fetch(`${DB}.json`).then(r=>r.json()).then(d=>{if(d){simpan=d;renderGrid();}}); 
 function fmt(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'rb':n;}
 
 function menuShare(v,i){
@@ -147,13 +150,13 @@ function renderGrid(){
       <button class="like ${d.liked?'liked':''}">${d.liked?'❤️':'🤍'} ${fmt(d.like)}</button>
       <button class="share">↗</button>
     </div>`;
-    card.onclick=()=>{d.tonton++;save();renderGrid();bukaFeed(i);};
-    card.querySelector('.like').onclick=e=>{
-      e.stopPropagation();
-      d.liked=!d.liked;
-      d.like+=d.liked?1:-1;
-      save();renderGrid();
-    };
+    card.onclick=()=>{simpan[i].tonton=(simpan[i].tonton||0)+1;save(i);renderGrid();bukaFeed(i);};
+card.querySelector('.like').onclick=e=>{
+  e.stopPropagation();
+  likedLocal[i]=!likedLocal[i];
+  simpan[i].like=(simpan[i].like||0)+(likedLocal[i]?1:-1);
+  save(i);renderGrid();
+};
     card.querySelector('.share').onclick=e=>{
       e.stopPropagation();
       menuShare(v,i);
